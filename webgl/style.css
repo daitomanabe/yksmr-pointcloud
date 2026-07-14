@@ -1,0 +1,106 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f6f8ff;
+}
+
+#gl {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  cursor: grab;
+  touch-action: none;
+}
+
+#gl:active {
+  cursor: grabbing;
+}
+
+.panel {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 14px;
+  box-sizing: border-box;
+  background: rgba(8, 9, 13, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+.panel button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f6f8ff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.panel label {
+  display: block;
+  margin-top: 10px;
+}
+
+.panel span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: rgba(246, 248, 255, 0.86);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.panel output {
+  color: rgba(139, 236, 255, 0.95);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel input[type="range"] {
+  display: block;
+  width: 100%;
+  accent-color: #7be7ff;
+}
+
+#status {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+#status:empty {
+  display: none;
+}

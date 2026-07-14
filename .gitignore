@@ -1,0 +1,10 @@
+.DS_Store
+build/
+bin/*.app/
+webgl/verification.png
+*.pbxuser
+*.mode1v3
+src/
+___venus_Example.xcodeproj/
+openFrameworks-Info.plist
+bin/data/*.tiff
