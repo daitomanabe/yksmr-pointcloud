@@ -22,3 +22,4 @@ Controls:
 - Scroll to zoom.
 - Use the TOF DEPTH faders to tune depth mix, z-depth scale, color-map range/gamma, color source, and point size.
 - `Color source` blends between `dvCam.tiff` color at the left and the generated depth colormap at the right.
+- `Colormap` includes `tokyo`, `jet`, `magma`, `viridis`, `plasma`, `inferno`, `turbo`, `coolwarm`, `gray`, and `fire`.

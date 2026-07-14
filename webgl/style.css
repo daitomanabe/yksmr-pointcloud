@@ -85,10 +85,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.panel input[type="range"] {
+.panel input[type="range"],
+.panel select {
   display: block;
   width: 100%;
+}
+
+.panel input[type="range"] {
   accent-color: #7be7ff;
+}
+
+.panel select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f6f8ff;
+  font: inherit;
+  font-size: 12px;
 }
 
 #status {

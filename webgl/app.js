@@ -15,8 +15,82 @@
     colorNear: 0,
     colorFar: 5,
     colorGamma: 1,
+    colorMap: "tokyo",
     colorMix: 1,
     pointSize: 3
+  };
+  const COLOR_MAPS = {
+    tokyo: [
+      [0, [0.02, 0.015, 0.08]],
+      [0.18, [0.10, 0.08, 0.32]],
+      [0.38, [0.05, 0.55, 0.78]],
+      [0.62, [0.72, 0.35, 0.96]],
+      [0.82, [1.00, 0.26, 0.70]],
+      [1, [1.00, 0.88, 0.50]]
+    ],
+    jet: [
+      [0, [0, 0, 0.52]],
+      [0.16, [0, 0, 1]],
+      [0.36, [0, 0.82, 1]],
+      [0.55, [0.86, 1, 0.12]],
+      [0.75, [1, 0.35, 0]],
+      [1, [0.55, 0, 0]]
+    ],
+    magma: [
+      [0, [0.001, 0.000, 0.014]],
+      [0.18, [0.140, 0.068, 0.315]],
+      [0.36, [0.446, 0.122, 0.507]],
+      [0.58, [0.798, 0.280, 0.470]],
+      [0.78, [0.973, 0.586, 0.252]],
+      [1, [0.987, 0.991, 0.749]]
+    ],
+    viridis: [
+      [0, [0.267, 0.005, 0.329]],
+      [0.25, [0.230, 0.322, 0.546]],
+      [0.5, [0.128, 0.567, 0.551]],
+      [0.75, [0.369, 0.789, 0.383]],
+      [1, [0.993, 0.906, 0.144]]
+    ],
+    plasma: [
+      [0, [0.050, 0.030, 0.528]],
+      [0.25, [0.494, 0.012, 0.658]],
+      [0.5, [0.798, 0.280, 0.470]],
+      [0.75, [0.973, 0.586, 0.252]],
+      [1, [0.940, 0.975, 0.131]]
+    ],
+    inferno: [
+      [0, [0.001, 0.000, 0.014]],
+      [0.25, [0.259, 0.038, 0.408]],
+      [0.5, [0.735, 0.216, 0.330]],
+      [0.75, [0.978, 0.557, 0.035]],
+      [1, [0.988, 0.998, 0.645]]
+    ],
+    turbo: [
+      [0, [0.190, 0.072, 0.232]],
+      [0.18, [0.251, 0.420, 0.960]],
+      [0.36, [0.062, 0.812, 0.870]],
+      [0.58, [0.670, 0.960, 0.310]],
+      [0.78, [0.980, 0.570, 0.120]],
+      [1, [0.480, 0.016, 0.011]]
+    ],
+    coolwarm: [
+      [0, [0.230, 0.299, 0.754]],
+      [0.28, [0.554, 0.690, 0.996]],
+      [0.5, [0.865, 0.865, 0.865]],
+      [0.72, [0.957, 0.598, 0.477]],
+      [1, [0.706, 0.016, 0.150]]
+    ],
+    gray: [
+      [0, [0, 0, 0]],
+      [1, [1, 1, 1]]
+    ],
+    fire: [
+      [0, [0, 0, 0]],
+      [0.25, [0.50, 0, 0.05]],
+      [0.5, [1, 0.12, 0]],
+      [0.75, [1, 0.75, 0.08]],
+      [1, [1, 1, 0.82]]
+    ]
   };
 
   const canvas = document.getElementById("gl");
@@ -27,6 +101,7 @@
     colorNear: document.getElementById("colorNear"),
     colorFar: document.getElementById("colorFar"),
     colorGamma: document.getElementById("colorGamma"),
+    colorMap: document.getElementById("colorMap"),
     colorMix: document.getElementById("colorMix"),
     pointSize: document.getElementById("pointSize")
   };
@@ -216,7 +291,7 @@
         const i = x + y * DEPTH_WIDTH;
         const pz = depthData[i];
         const mappedDepth = Math.pow(clamp((pz - settings.colorNear) / colorSpan, 0, 1), settings.colorGamma);
-        const mapColor = makeDepthColor(mappedDepth);
+        const mapColor = makeDepthColor(mappedDepth, settings.colorMap);
         const camColor = sampleDvCam(x, y);
         const px = (x / DEPTH_WIDTH) * WORLD_WIDTH + WORLD_X_OFFSET;
         const py = (y / DEPTH_HEIGHT) * WORLD_HEIGHT;
@@ -365,7 +440,9 @@
     const settings = {};
 
     Object.keys(controls).forEach((key) => {
-      settings[key] = Number(controls[key].value);
+      settings[key] = controls[key].type === "range"
+        ? Number(controls[key].value)
+        : controls[key].value;
     });
 
     if (settings.colorFar <= settings.colorNear) {
@@ -401,26 +478,24 @@
     ];
   }
 
-  function makeDepthColor(t) {
-    const cold = [0.14, 0.82, 1];
-    const mid = [0.42, 0.48, 1];
-    const hot = [1, 0.22, 0.92];
+  function makeDepthColor(t, mapName) {
+    const stops = COLOR_MAPS[mapName] || COLOR_MAPS.tokyo;
 
-    if (t < 0.5) {
-      const p = t / 0.5;
-      return [
-        mix(cold[0], mid[0], p),
-        mix(cold[1], mid[1], p),
-        mix(cold[2], mid[2], p)
-      ];
+    for (let i = 1; i < stops.length; i += 1) {
+      const prev = stops[i - 1];
+      const next = stops[i];
+
+      if (t <= next[0]) {
+        const localT = (t - prev[0]) / Math.max(0.0001, next[0] - prev[0]);
+        return [
+          mix(prev[1][0], next[1][0], localT),
+          mix(prev[1][1], next[1][1], localT),
+          mix(prev[1][2], next[1][2], localT)
+        ];
+      }
     }
 
-    const p = (t - 0.5) / 0.5;
-    return [
-      mix(mid[0], hot[0], p),
-      mix(mid[1], hot[1], p),
-      mix(mid[2], hot[2], p)
-    ];
+    return stops[stops.length - 1][1];
   }
 
   function mix(a, b, t) {
